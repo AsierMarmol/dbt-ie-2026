@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_payments
+    description: >
+      One row per payment record. An order can have multiple payment records.
+      Excludes card_last_four because general analytics does not need card
+      digits. Access to raw.payments is unchanged.
+    meta:
+      domain: ecommerce
+      grain: one row per payment
+      primary_key: [payment_id]
+    columns:
+      - name: payment_id
+        description: "Source identifier for a payment record."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Order associated with the payment."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: customer_id
+        description: "Customer reference recorded on the payment."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: payment_method
+        description: "Payment channel recorded for the transaction."
+        meta: {semantic_type: category}
+      - name: payment_amount
+        description: "Amount from raw.payments.amount in the original currency units, without conversion."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: currency
+        description: "Currency code for payment_amount."
+        meta: {semantic_type: currency_code}
+      - name: payment_status
+        description: "Payment state from raw.payments.status, separate from order fulfillment."
+        meta: {semantic_type: category}
+      - name: transaction_id
+        description: "Transaction reference retained for payment reconciliation."
+        meta: {semantic_type: identifier}
+      - name: payment_processor
+        description: "Provider processing the payment."
+      - name: payment_at
+        description: >
+          Payment event timestamp cast from payment_date. Source time zone is
+          unspecified. Use payment_status to assess the outcome.
+        meta: {semantic_type: datetime}
