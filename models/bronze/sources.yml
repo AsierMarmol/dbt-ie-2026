@@ -1,0 +1,92 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: categories
+        description: "Product categories with hierarchy (parent_category_id)"
+      - name: customer_addresses
+        description: "Shipping and billing addresses for customers"
+      - name: customers
+        description: "Customer data including demographics, geographic info, and segment"
+      - name: inventory
+        description: "Stock levels by warehouse for each product"
+      - name: marketing_campaigns
+        description: "Marketing campaign performance data"
+      - name: order_items
+        description: "Line items for each order with quantity and price"
+      - name: orders
+        description: >
+          One row per ecommerce order. Joining directly to multiple items or payments
+          can repeat order amounts. Aggregate those records by order_id first.
+        meta:
+          domain: ecommerce
+          grain: one row per order
+          primary_key: [order_id]
+        columns:
+          - name: order_id
+            description: "Identifies the order across orders, order_items and payments."
+            meta: {semantic_type: identifier}
+          - name: customer_id
+            description: "Customer who placed the order. Joins to customers.customer_id."
+            meta: {semantic_type: identifier}
+          - name: order_date
+            description: "Order placement time stored as text. The source gives no time zone."
+            meta: {semantic_type: datetime}
+          - name: status
+            description: >
+              Order lifecycle state. Observed values include pending, shipped,
+              completed, cancelled and refunded. Payment status is recorded separately.
+            meta: {semantic_type: category}
+          - name: subtotal
+            description: "Order amount before order-level taxes, shipping and discounts."
+            meta: {semantic_type: monetary_amount, currency_column: currency}
+          - name: tax_amount
+            description: "Tax added to the order subtotal."
+            meta: {semantic_type: monetary_amount, currency_column: currency}
+          - name: shipping_cost
+            description: "Shipping charge added to the order total."
+            meta: {semantic_type: monetary_amount, currency_column: currency}
+          - name: discount_amount
+            description: "Discount subtracted when calculating the order total."
+            meta: {semantic_type: monetary_amount, currency_column: currency}
+          - name: total_amount
+            description: >
+              Recorded order amount. In the course data this equals subtotal + tax_amount
+              + shipping_cost - discount_amount within half a cent. Pending, cancelled
+              and refunded orders show zero. Revenue recognition is undefined.
+            meta: {semantic_type: monetary_amount, currency_column: currency}
+          - name: currency
+            description: "Currency code for all amounts on this order. Group by currency before summing."
+            meta: {semantic_type: currency_code}
+          - name: payment_method
+            description: "Payment channel recorded on the order. Check payments for transaction outcomes."
+            meta: {semantic_type: category}
+          - name: shipping_address_id
+            description: >
+              Delivery address reference. Joining to customer_addresses.address_id
+              usually yields a different customer_id in this dataset. Do not infer ownership.
+            meta: {semantic_type: identifier}
+          - name: billing_address_id
+            description: >
+              Billing address reference. Joining to customer_addresses.address_id
+              usually yields a different customer_id in this dataset. Do not infer ownership.
+            meta: {semantic_type: identifier}
+          - name: coupon_code
+            description: "Promotion code recorded on the order, if present. Use discount_amount for its monetary context."
+            meta: {semantic_type: category}
+      - name: payments
+        description: "Payment transactions linked to orders"
+      - name: products
+        description: "Product catalog with pricing, cost, and supplier info"
+      - name: returns
+        description: "Product returns data with reasons and refund amounts"
+      - name: reviews
+        description: "Product reviews by customers"
+      - name: shipping
+        description: "Shipping details for orders including carrier and tracking"
+      - name: suppliers
+        description: "Supplier information including contact details and ratings"
+      - name: website_sessions
+        description: "Web traffic data including device, source, and conversion"
