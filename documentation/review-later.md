@@ -2,7 +2,7 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). Stage order items, products and payments. Test keys and relationships to existing staging models. Column descriptions for both original staging models are complete.
+**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). Next, stage products and add the relationship from [stg_order_items.product_id](../models/silver/staging/stg_order_items.yml) to stg_products.product_id. Then stage payments and test its order and customer references.
 
 **Hands-on 5 outcome** — [Quality checks and failure review](standards/metadata.md#data-tests-and-severity). The final local build passed 3 models and 10 tests. No warnings were configured.
 
@@ -13,9 +13,13 @@ At the start of an exercise, check for a matching trigger. Discuss only the rele
 | When adding a foreign key or revisiting guest checkout | A relationship check ignores nulls. Confirm whether the reference is mandatory before adding a blocking null check. Apply the same reasoning to missing statuses and segments. |
 | Before using customer email for identity | The exercise treats duplicate emails as errors. Confirm whether shared accounts or addresses are valid before applying this rule in production. |
 | When an ingestion schedule exists | Agree on an arrival timestamp and acceptable delay before setting source freshness warning and error thresholds. Order placement time alone cannot establish load time. |
+| When learning custom tests or changing the customer join | Recheck that every customer survives, including those with zero orders, and counts match an independent aggregation of order records. These checks passed manually. Use the [four testing questions](standards/metadata.md#data-tests-and-severity) to decide which risks need automation. |
 | When transformation logic becomes conditional | Consider unit tests for edge cases and custom data tests for confirmed cross-column rules. Check dbt and adapter support first. |
 | When a discrepancy recurs or has a business impact | Review severity, owner and response. Consider a warning for tolerable, actionable drift. Add a blocking reconciliation only when definitions and scope match. |
 | When introducing GitHub Actions | Automate the validated build and decide how warnings should affect PRs. Keep sensitive failure rows out of logs. |
+| [Item revenue and reconciliation](intermediate_model_logic_brief.md#L223) | In the Session 2 DuckDB snapshot, all 4,315 line totals matched `quantity * (unit_price - unit_discount_amount)` after renaming the raw discount_amount within half a cent. Subtracting the discount once per line failed for 687 rows. Verify the per-unit interpretation before enforcing it. |
+| Before comparing items with order subtotals | For all 2,125 orders with items, summed line totals differed from the header subtotal by more than half a cent. Gross amounts also differed. The other 375 orders had no items. Confirm scope and definitions before setting reconciliation thresholds. Keep the two amounts separate. |
+| Before customer cohort or acquisition reporting | 826 of 2,500 orders had `cast(ordered_at as date) < registered_on`. Investigate guest purchases, registration semantics and source history before treating this as an error. |
 | Before publishing an order count in Gold or on a dashboard | [Silver order_count](../models/silver/intermediate/int_customer_orders.yml) counts all recorded orders. Confirm the reporting question, included statuses and time period before adopting it as a KPI. Investigate whether a different definition explains the source discrepancy. |
 | Before using addresses for customer analysis | [Decision 002](decisions/002-documentation-standards.md) records customer mismatches for 2,499 of 2,500 orders for each address field. Verify what the IDs mean before deciding whether the join supports the analysis. |
 | [Monthly revenue](mart_models_business_questions_brief.md#L157) | Recorded totals include tax and shipping in the current data. Review the brief, status filters, refunds, currency and grain before choosing a revenue definition. |

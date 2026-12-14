@@ -42,7 +42,14 @@ For AI-assisted work, start with the relevant field. Expand to its dependencies 
 
 ## Data tests and severity
 
-Choose each test for a specific failure and record the rule beside the column in YAML. Repeat a check across layers only when it protects against a distinct risk. Use the course project's dbt 1.8 syntax with test arguments directly under the test name.
+Before adding a check, ask four questions.
+
+1. **Is the expectation confirmed?** Record unresolved assumptions in the [review tracker](../review-later.md) with the evidence needed to decide.
+2. **Where does the risk arise?** Check source integrity in Bronze, standardization and transformations in Silver, and approved reporting rules in Gold.
+3. **Is the risk already covered?** Repeat a check across layers only for a distinct failure mode.
+4. **What action would a failure trigger?** Block unsafe results, warn when continued processing is safe and someone can act, or record an observation when no action is due.
+
+Keep executable rules beside the relevant asset in YAML when using generic tests. Use the course project's dbt 1.8 syntax with test arguments directly under the test name.
 
 **Errors** block the affected downstream build. All ten Session 2 checks use dbt's default error severity. A missing or repeated primary key breaks the one-row-per-entity assumption. A customer reference with no matching profile leaves an order unassigned. Unexpected categories need review before reporting. Email uniqueness is a course expectation, not proof that email identifies a customer.
 
