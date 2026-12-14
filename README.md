@@ -1,16 +1,44 @@
-# dbt-ie Repository
+# Ecommerce analytics engineering portfolio
 
-## Overview
+This project uses dbt to turn 14 raw ecommerce tables into documented, queryable models. It runs locally on DuckDB and supports the course BigQuery environment. The first example is [raw.orders](models/bronze/sources.yml), where an order total and an address reference both need context before analysis.
 
-This is your starting point for the Analytics Engineering with dbt course. Over the sessions you'll build a complete dbt project on **BigQuery**, a real cloud data warehouse, the same way analytics engineers work in industry: everyone shares one warehouse and develops in their own dataset.
+> Document business meaning for humans, structure important context for machines, and automate everything that can be reliably derived from the data and code.
 
-The repo starts almost empty on purpose:
+## Explore the order data after setup
 
-- `models/sources.yml` declares the 14 raw ecommerce tables that live in the `raw` dataset in BigQuery. Every model, test, macro and snapshot is yours to build.
-- `data/` holds the same raw tables as Parquet files, for working offline with DuckDB.
-- `class_material/` has the session slides.
+```bash
+uv run dbt docs generate --target local
+uv run python scripts/source_context.py raw.orders
+uv run python scripts/source_context.py raw.orders total_amount
+```
 
----
+See the [metadata standard](documentation/standards/metadata.md) for the field vocabulary and [Decision 002](documentation/decisions/002-documentation-standards.md) for the trade-offs. Course slides are in `class_material/` and local Parquet files are in `data/`.
+
+## Our Bronze, Silver and Gold convention
+
+See [Decision 001](documentation/decisions/001-medallion-folders.md) for the rationale, selector changes and validation results.
+
+We use Medallion names for folders. Keep the course model names so that expressions like `{{ ref('stg_orders') }}` work unchanged. The database schema remains `raw` for sources.
+
+| Layer | Course path | Our path | Purpose |
+|---|---|---|---|
+| Bronze | `models/sources.yml` | `models/bronze/sources.yml` | Declare the 14 raw tables without copying data |
+| Silver | `models/staging/` | `models/silver/staging/` | Clean and type each source in a `stg_*` view |
+| Silver | `models/intermediate/` | `models/silver/intermediate/` | Join or aggregate models in `int_*` models |
+| Gold | `models/marts/` | `models/gold/` | Publish `dim_*` dimensions and `mart_*` metrics for reporting |
+
+Keep model YAML files beside their SQL files. Use the same path mapping under `target/compiled/dbt_ie/` when inspecting compiled SQL.
+
+```bash
+dbt ls --resource-type source       # List Bronze sources
+dbt build -s silver.staging         # Build only Silver staging
+dbt build -s silver                 # Build staging and intermediate models
+dbt build -s gold                   # Use once Gold models exist, in place of -s marts
+```
+
+## Portfolio Git workflow
+
+Use one feature branch per session, such as `feature/session-02-dbt-foundations`. Commit and push each completed unit of work to the personal fork. After the session exercises and homework pass validation, open one pull request into the fork’s `main` branch. Include the modeling decisions and check results, then review together before merging. Keep the instructor repository as the source of course updates.
 
 ## Before the first class
 

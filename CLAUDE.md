@@ -6,9 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a **teaching repository** for an Analytics Engineering with dbt course (15 sessions), targeting dbt Analytics Engineering Certification preparation. It uses **BigQuery** as the warehouse (one shared course project, one dataset per student) with an ecommerce dataset (14 source tables as Parquet files in `data/`, loaded into the BigQuery `raw` dataset). DuckDB remains available as an offline `local` target.
 
-The repo is in its **day-0 state**: the only dbt asset is `models/sources.yml`. Students build every model, test, macro, seed and snapshot during the course, in their own fork, usually from a GitHub Codespace (`.devcontainer/`).
+The course starts with source declarations in `models/bronze/sources.yml`. Students build models, tests, macros, seeds and snapshots in their own fork, usually from a GitHub Codespace (`.devcontainer/`).
 
-This is **`dgarhdez/dbt-ie-2026`**, the repo students fork. It starts from a single day-0 commit so its history holds no solutions; `dgarhdez/dbt-ie` keeps the previous year's full project and history. Everything pushed to `main` reaches students through **Sync fork**: never commit solutions here (instructor answers live in gitignored `documentation/session_*_live_coding.md`).
+## Git workflow
+
+Work in the personal fork `AsierMarmol/dbt-ie-2026` (`origin`). Use one feature branch per session, make focused commits and open one PR into the fork's `main` after the exercises, homework and checks pass. Review together before merging. Keep unrelated editor changes out of commits. The instructor repository `dgarhdez/dbt-ie-2026` (`upstream`) is for course updates only. Never send solutions there.
+
+## Portfolio workflow
+
+> Document business meaning for humans, structure important context for machines, and automate everything that can be reliably derived from the data and code.
+
+Follow [Decision 002](documentation/decisions/002-documentation-standards.md) and the [metadata standard](documentation/standards/metadata.md). Use CTEs for logical SQL steps. Keep observations separate from confirmed business rules. Minimize AI context by extracting only relevant fields, aggregate evidence and errors. After refreshing dbt docs, use `uv run python scripts/source_context.py raw.orders total_amount` for a focused lookup. Avoid pasting full artifacts or raw customer rows.
+
+Check [Decisions to revisit](documentation/review-later.md) when starting an exercise. If either of us gets ahead of the lesson, say so, explain what can wait and refocus on the current checkpoint. Record the open question, evidence and review trigger there. At that milestone, review it with the user before acting and record the outcome. Keep the current focus up to date.
 
 ## Common Commands
 
@@ -31,7 +41,9 @@ python create_db.py         # Load Parquet files into the `raw` schema of my_dat
 dbt debug                   # Verify connection
 dbt show --inline "select * from {{ source('raw', 'orders') }}" --limit 5   # Day-0 smoke test
 dbt run                     # Build all models
-dbt run -s staging          # Build only staging layer
+dbt run -s silver.staging          # Build Silver staging views only
+dbt run -s silver           # Build all Silver models
+dbt run -s gold             # Build Gold models when present
 dbt run -s +mart_orders     # Build mart_orders and all upstream dependencies
 dbt run -s model_name       # Build a single model
 dbt test                    # Run all tests
@@ -56,12 +68,16 @@ npx --yes @marp-team/marp-cli class_material/<file>.md --pdf --allow-local-files
 
 ## Architecture
 
-**Target three-layer model DAG** (built by students during the course): Sources → Staging → Intermediate → Marts
+Use **Bronze → Silver → Gold** as the agreed folder convention. Follow [Decision 001](documentation/decisions/001-medallion-folders.md) to translate course paths and selectors. Keep the course model names, `ref()` calls and warehouse schemas. Verify folder selections with `dbt ls` because a build can succeed with zero selected models.
 
-- **Sources** (`models/sources.yml`): 14 raw tables in the `raw` dataset (BigQuery) / `raw` schema (DuckDB `local` target). This is the only dbt asset in the day-0 repo.
-- **Staging** (`models/staging/`): one `stg_*` view per source
-- **Intermediate** (`models/intermediate/`): `int_*` models — joins, window functions, aggregations that combine staging models
-- **Marts** (`models/marts/`): `dim_*` (dimensions) and `mart_*` (facts/aggregates)
+The [syllabus](documentation/syllabus_2.md#L480) requires the modeling layers. The [Open-Meteo assignment](assignments/open_meteo_group_project/README.md#L346) allows alternative folders for that project. Check each exercise for mandatory submission paths and honor them for that deliverable. Discuss conflicts before changing the workspace layout.
+
+When course guidance leaves a design choice open, explain the options and trade-offs, recommend one and wait for the user's decision before implementing. Validate agreed departures from course guidance and document the rationale and results in a numbered Markdown record under `documentation/decisions/`.
+
+- **Bronze** (`models/bronze/sources.yml`) declares 14 tables in the BigQuery `raw` dataset or DuckDB `raw` schema.
+- **Silver staging** (`models/silver/staging/`) contains one `stg_*` view per source.
+- **Silver intermediate** (`models/silver/intermediate/`) contains `int_*` models for joins, window functions and aggregations.
+- **Gold** (`models/gold/`) contains `dim_*` dimensions and `mart_*` facts or aggregates.
 
 **Warehouse layout** (one BigQuery project): `raw` (instructor-loaded, read-only for students), `dbt_<github_user>` (each student's dev dataset), `ci_<github_user>` / `prod_<github_user>` (built by GitHub Actions in each fork, session 13).
 
