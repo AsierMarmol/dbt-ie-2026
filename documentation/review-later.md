@@ -2,7 +2,7 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). Next, stage products and add the relationship from [stg_order_items.product_id](../models/silver/staging/stg_order_items.yml) to stg_products.product_id. Then stage payments and test its order and customer references.
+**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). Next, stage payments and test its order and customer references.
 
 **Hands-on 5 outcome** — [Quality checks and failure review](standards/metadata.md#data-tests-and-severity). The final local build passed 3 models and 10 tests. No warnings were configured.
 
@@ -11,6 +11,7 @@ At the start of an exercise, check for a matching trigger. Discuss only the rele
 | When to revisit | What we know and what to decide |
 |---|---|
 | When adding a foreign key or revisiting guest checkout | A relationship check ignores nulls. Confirm whether the reference is mandatory before adding a blocking null check. Apply the same reasoning to missing statuses and segments. |
+| Before product reporting or joining by SKU | Two differently named products share one SKU in the Session 2 snapshot. Use product_id for joins. Confirm whether SKU reuse is allowed before enforcing uniqueness. |
 | Before using customer email for identity | The exercise treats duplicate emails as errors. Confirm whether shared accounts or addresses are valid before applying this rule in production. |
 | When an ingestion schedule exists | Agree on an arrival timestamp and acceptable delay before setting source freshness warning and error thresholds. Order placement time alone cannot establish load time. |
 | When learning custom tests or changing the customer join | Recheck that every customer survives, including those with zero orders, and counts match an independent aggregation of order records. These checks passed manually. Use the [four testing questions](standards/metadata.md#data-tests-and-severity) to decide which risks need automation. |

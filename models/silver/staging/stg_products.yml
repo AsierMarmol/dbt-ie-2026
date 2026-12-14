@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_products
+    description: >
+      One row per catalog product, including discontinued and out-of-stock
+      products. Join order lines on product_id. The catalog does not specify
+      currency or provide historical prices.
+    meta:
+      domain: ecommerce
+      grain: one row per product
+      primary_key: [product_id]
+    columns:
+      - name: product_id
+        description: "Catalog key referenced by order items."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Name shown in the product catalog."
+      - name: category_id
+        description: "Category reference from the product catalog."
+        meta: {semantic_type: identifier}
+      - name: supplier_id
+        description: "Supplier reference from the product catalog."
+        meta: {semantic_type: identifier}
+      - name: product_price
+        description: "Catalog price from raw.products.price. Use the order line unit_price for actual orders."
+      - name: product_cost
+        description: "Cost recorded in raw.products.cost. Historical cost at the time of sale is unknown."
+      - name: weight_kg
+        description: "Product weight in kilograms."
+      - name: dimensions_cm
+        description: "Dimensions in centimeters, preserved in the source text format."
+      - name: description
+        description: "Product description supplied by the catalog."
+      - name: sku
+        description: "Stock keeping unit. Multiple product IDs share a SKU in this dataset."
+        meta: {semantic_type: identifier}
+      - name: barcode
+        description: "Product barcode preserved as text to retain formatting."
+        meta: {semantic_type: identifier}
+      - name: product_status
+        description: "Catalog status such as active, discontinued or out_of_stock."
+        meta: {semantic_type: category}
+      - name: is_featured
+        description: "Flag indicating whether the catalog features the product."
+      - name: created_on
+        description: "Catalog creation date cast from the date-only text in raw.products.created_date."

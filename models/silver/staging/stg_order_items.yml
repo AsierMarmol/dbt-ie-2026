@@ -27,6 +27,10 @@ models:
       - name: product_id
         description: "Identifier of the product on this line."
         meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
       - name: quantity
         description: "Number of units of the product on this line."
       - name: unit_price
