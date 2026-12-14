@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_customer_orders
+    description: >
+      Counts orders by customer from staged order records. A left join keeps
+      customers without orders. The customer source's precomputed total_orders
+      can disagree with the order records.
+    meta:
+      domain: ecommerce
+      grain: one row per customer
+      primary_key: [customer_id]
+    columns:
+      - name: customer_id
+        description: "Customer identifier from stg_customers."
+        meta: {semantic_type: identifier}
+      - name: customer_segment
+        description: "Segment recorded on the customer profile, independent of this order count."
+        meta: {semantic_type: category}
+      - name: order_count
+        description: >
+          Number of orders across all statuses, including cancelled and refunded
+          orders. Zero when no orders match the customer.
+          Use this count for all recorded orders. Dashboard use is pending
+          confirmation of the business definition and reporting requirements.

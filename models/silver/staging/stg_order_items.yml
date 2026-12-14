@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_order_items
+    description: >
+      One row per order line. Orders may contain multiple lines, so aggregate
+      by order_id before joining to order-level measures. Currency is only
+      available on the order header.
+    meta:
+      domain: ecommerce
+      grain: one row per order line
+      primary_key: [order_item_id]
+    columns:
+      - name: order_item_id
+        description: "Identifies an individual line within the order items dataset."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Parent order identifier used to join to stg_orders."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        description: "Identifier of the product on this line."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: quantity
+        description: "Number of units of the product on this line."
+      - name: unit_price
+        description: "Recorded price for one unit before the line's discount."
+      - name: unit_discount_amount
+        description: >
+          Original discount_amount, unchanged. In the course snapshot the
+          discount applies to each unit, so the observed line discount is
+          quantity times unit_discount_amount.
+      - name: total_price
+        description: >
+          Line total supplied by the source. In the course snapshot this matches
+          quantity * (unit_price - unit_discount_amount) within half a cent.
+          Line totals do not reconcile to the order header subtotal.
