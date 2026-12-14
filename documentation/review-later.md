@@ -2,13 +2,21 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2, Hands-on 5](../class_material/02_environment_sources_first_models.md#L664). Add tests for both staging models and inspect how a failed test affects downstream builds.
+**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). Stage order items, products and payments. Test keys and relationships to existing staging models. Column descriptions for both original staging models are complete.
+
+**Hands-on 5 outcome** — [Quality checks and failure review](standards/metadata.md#data-tests-and-severity). The final local build passed 3 models and 10 tests. No warnings were configured.
 
 **Hands-on 4 outcome** — [Customer order counts](../models/silver/intermediate/int_customer_orders.sql) matched a direct count from raw orders for all 1,500 customers, including 324 with zero orders. Only 250 precomputed customer totals agreed. Use the derived count for all orders across statuses. Revisit revenue separately.
 
 | When to revisit | What we know and what to decide |
 |---|---|
-| [Hands-on 5](../class_material/02_environment_sources_first_models.md#L664) | The slide specifies staging tests. After the required checkpoint, decide whether to add the optional uniqueness and null checks on `raw.orders.order_id`. |
+| When adding a foreign key or revisiting guest checkout | A relationship check ignores nulls. Confirm whether the reference is mandatory before adding a blocking null check. Apply the same reasoning to missing statuses and segments. |
+| Before using customer email for identity | The exercise treats duplicate emails as errors. Confirm whether shared accounts or addresses are valid before applying this rule in production. |
+| When an ingestion schedule exists | Agree on an arrival timestamp and acceptable delay before setting source freshness warning and error thresholds. Order placement time alone cannot establish load time. |
+| When transformation logic becomes conditional | Consider unit tests for edge cases and custom data tests for confirmed cross-column rules. Check dbt and adapter support first. |
+| When a discrepancy recurs or has a business impact | Review severity, owner and response. Consider a warning for tolerable, actionable drift. Add a blocking reconciliation only when definitions and scope match. |
+| When introducing GitHub Actions | Automate the validated build and decide how warnings should affect PRs. Keep sensitive failure rows out of logs. |
+| Before publishing an order count in Gold or on a dashboard | [Silver order_count](../models/silver/intermediate/int_customer_orders.yml) counts all recorded orders. Confirm the reporting question, included statuses and time period before adopting it as a KPI. Investigate whether a different definition explains the source discrepancy. |
 | Before using addresses for customer analysis | [Decision 002](decisions/002-documentation-standards.md) records customer mismatches for 2,499 of 2,500 orders for each address field. Verify what the IDs mean before deciding whether the join supports the analysis. |
 | [Monthly revenue](mart_models_business_questions_brief.md#L157) | Recorded totals include tax and shipping in the current data. Review the brief, status filters, refunds, currency and grain before choosing a revenue definition. |
 | When switching to BigQuery | Recheck source types and the metadata lookup on the new target. [Decision 001](decisions/001-medallion-folders.md) covers folders only. Revisit physical schemas only if a requirement calls for them. |

@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: >
+      One row per order from raw.orders. Renames status and casts the order
+      timestamp while retaining all order states for downstream analysis.
+    meta:
+      domain: ecommerce
+      grain: one row per order
+      primary_key: [order_id]
+    columns:
+      - name: order_id
+        description: "Order identifier. Duplicate keys would inflate counts in int_customer_orders."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer reference used to attribute orders to customer profiles."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        description: "Order lifecycle state from raw.orders.status, independent of payment status."
+        meta: {semantic_type: category}
+        data_tests:
+          - accepted_values:
+              values: ['completed', 'shipped', 'pending', 'cancelled', 'refunded']
+      - name: subtotal
+        description: "Order amount before taxes, shipping and order discounts."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: tax_amount
+        description: "Tax charged on the order."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: shipping_cost
+        description: "Shipping charge added to the subtotal."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: discount_amount
+        description: "Amount subtracted from the order for discounts."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: total_amount
+        description: "Recorded order total, including tax and shipping after discounts. Revenue recognition is unresolved."
+        meta: {semantic_type: monetary_amount, currency_column: currency}
+      - name: currency
+        description: "Currency code shared by all monetary fields on this order."
+        meta: {semantic_type: currency_code}
+      - name: payment_method
+        description: "Payment channel selected for the order. Check payments for the transaction outcome."
+        meta: {semantic_type: category}
+      - name: shipping_address_id
+        description: "Delivery address reference. Customer ownership is unreliable in the source."
+        meta: {semantic_type: identifier}
+      - name: billing_address_id
+        description: "Billing address reference. Customer ownership is unreliable in the source."
+        meta: {semantic_type: identifier}
+      - name: coupon_code
+        description: "Promotion code recorded on the order, if present."
+        meta: {semantic_type: category}
+      - name: ordered_at
+        description: "Order placement time cast from raw.orders.order_date. Source time zone is unspecified."
+        meta: {semantic_type: datetime}

@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      One row per customer profile, including customers with no orders.
+      Omits precomputed order counts and spending so downstream models can
+      calculate them from transactions.
+    meta:
+      domain: ecommerce
+      grain: one row per customer
+      primary_key: [customer_id]
+    columns:
+      - name: customer_id
+        description: "Profile key used to match orders to customers without multiplying order rows."
+        meta: {semantic_type: identifier}
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: "Given name recorded on the profile."
+      - name: last_name
+        description: "Family name recorded on the profile."
+      - name: email
+        description: "Contact email. The exercise expects distinct non-null addresses. Join on customer_id."
+        data_tests:
+          - unique
+      - name: phone
+        description: "Contact phone number as supplied, with original formatting."
+      - name: age
+        description: "Age recorded on the profile. The reference date is unspecified."
+      - name: gender
+        description: "Gender category recorded on the customer profile."
+      - name: country
+        description: "Profile country, which may differ from an order's delivery country."
+      - name: state
+        description: "State or region recorded on the profile."
+      - name: city
+        description: "City recorded on the profile."
+      - name: customer_segment
+        description: "Customer tier assigned by the source, independent of the project's data layers."
+        meta: {semantic_type: category}
+        data_tests:
+          - accepted_values:
+              values: ['Bronze', 'Silver', 'Gold', 'Platinum']
+      - name: is_active
+        description: "Source flag indicating whether the customer profile is active."
+      - name: registered_on
+        description: "Calendar date of registration, cast from raw.customers.registration_date."

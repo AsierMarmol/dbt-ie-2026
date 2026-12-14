@@ -26,6 +26,7 @@ sources:
           primary_key: [order_id]
         columns:
           - name: order_id
+            data_tests: [unique, not_null]
             description: "Identifies the order across orders, order_items and payments."
             meta: {semantic_type: identifier}
           - name: customer_id

@@ -21,3 +21,5 @@ models:
         description: >
           Number of orders across all statuses, including cancelled and refunded
           orders. Zero when no orders match the customer.
+          Use this count for all recorded orders. Dashboard use is pending
+          confirmation of the business definition and reporting requirements.
