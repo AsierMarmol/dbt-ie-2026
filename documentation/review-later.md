@@ -2,7 +2,9 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2, Hands-on 4](../class_material/02_environment_sources_first_models.md#L552). Use `ref()` to count all orders per customer, retain customers with zero orders, inspect lineage and compare counts with `raw.customers.total_orders`. Leave spending for the revenue exercise.
+**Current focus** — [Session 2, Hands-on 5](../class_material/02_environment_sources_first_models.md#L664). Add tests for both staging models and inspect how a failed test affects downstream builds.
+
+**Hands-on 4 outcome** — [Customer order counts](../models/silver/intermediate/int_customer_orders.sql) matched a direct count from raw orders for all 1,500 customers, including 324 with zero orders. Only 250 precomputed customer totals agreed. Use the derived count for all orders across statuses. Revisit revenue separately.
 
 | When to revisit | What we know and what to decide |
 |---|---|
