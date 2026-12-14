@@ -4,13 +4,23 @@ This project uses dbt to turn 14 raw ecommerce tables into documented, queryable
 
 > Document business meaning for humans, structure important context for machines, and automate everything that can be reliably derived from the data and code.
 
-## Explore the order data after setup
+## Reproduce the Session 2 review
+
+Use the [portfolio fork](https://github.com/AsierMarmol/dbt-ie-2026) with the Session 2 changes. The course setup below starts from the instructor’s template, which omits student models. For a fresh checkout of this portfolio with uv installed, run these commands from the project root. DuckDB requires no Google login.
 
 ```bash
+uv sync --frozen
+uv run dbt deps
+uv run python create_db.py
+uv run dbt debug --target local
+uv run dbt build --target local
+uv run sqlfluff lint models/silver
 uv run dbt docs generate --target local
 uv run python scripts/source_context.py raw.orders
 uv run python scripts/source_context.py raw.orders total_amount
 ```
+
+The [Session 2 review](documentation/session-02-review.md) maps each exercise to the validation results and explains the reporting limitations. For a fresh data load use a clean checkout. `create_db.py` preserves existing tables.
 
 See the [metadata standard](documentation/standards/metadata.md) for the field vocabulary and [Decision 002](documentation/decisions/002-documentation-standards.md) for the trade-offs. Course slides are in `class_material/` and local Parquet files are in `data/`.
 
@@ -33,8 +43,11 @@ Keep model YAML files beside their SQL files. Use the same path mapping under `t
 dbt ls --resource-type source       # List Bronze sources
 dbt build -s silver.staging         # Build only Silver staging
 dbt build -s silver                 # Build staging and intermediate models
+dbt build -s +int_customer_orders --indirect-selection cautious
 dbt build -s gold                   # Use once Gold models exist, in place of -s marts
 ```
+
+After the homework, the final command for the customer model uses `cautious` to avoid tests that also require unselected order item or payment views. Use the full build above before opening a PR.
 
 ## Portfolio Git workflow
 
@@ -167,6 +180,7 @@ It installs `uv` and the Google Cloud CLI if you don't have them, then the Pytho
 ```powershell
 uv sync
 uv run dbt deps
+uv run python create_db.py
 ```
 
 Either way, you get a virtual environment at `.venv/` with the exact versions pinned in `uv.lock`, so everyone in the class has the *same* environment: dbt-core with the BigQuery and DuckDB adapters, Polars, and sqlfluff. `uv` downloads a compatible Python (3.10–3.12) if yours is missing or too new.
