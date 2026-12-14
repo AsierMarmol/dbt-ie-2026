@@ -12,7 +12,8 @@ At the start of an exercise, check for a matching trigger. Discuss only the rele
 |---|---|
 | [Session 7 payment example](../class_material/07_jinja_macros_packages.md#L100) | Use `sum(case when payment_method = '{{ method }}' then payment_amount end) as {{ method }}_total`. The source has no `amount_cents` column. Do not divide existing amounts by 100. |
 | Before comparing timestamps across systems | Confirm source time zones for `ordered_at` and `payment_at`. Casting text preserves the clock time in DuckDB but does not establish UTC. |
-| Session 11 or before expanding access | Silver excludes `card_last_four` because the current analysis does not need it. Review access to raw payment data and customer contact fields before broader use. |
+| Session 11 or a confirmed need for payment details | Defer the separate payment details model (Option B). Keep `card_last_four` out of `stg_payments`. Before implementation, identify the business use and authorized roles, review access to raw payments and the tracked Parquet copy, and verify that unauthorized users cannot read the digits. A separate view alone cannot enforce this. |
+| Before expanding customer access | Review which roles need customer contact fields and how access is enforced. |
 | When adding a foreign key or revisiting guest checkout | A relationship check ignores nulls. Confirm whether the reference is mandatory before adding a blocking null check. Apply the same reasoning to missing statuses and segments. |
 | Before product reporting or joining by SKU | Two differently named products share one SKU in the Session 2 snapshot. Use product_id for joins. Confirm whether SKU reuse is allowed before enforcing uniqueness. |
 | Before using customer email for identity | The exercise treats duplicate emails as errors. Confirm whether shared accounts or addresses are valid before applying this rule in production. |
