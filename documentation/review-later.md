@@ -2,7 +2,7 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). All five staging models are in place. Review the Session 2 pull request before merging.
+**Current focus** — [Session 2](session-02-review.md) is complete. Use the [updated folder map](decisions/001-medallion-folders.md) for future exercises. Bronze includes source declarations and staging views. Silver contains only intermediate models.
 
 **Hands-on 5 outcome** — [Quality checks and failure review](standards/metadata.md#data-tests-and-severity). The final local build passed 3 models and 10 tests. No warnings were configured.
 

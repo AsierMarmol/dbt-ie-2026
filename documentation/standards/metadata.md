@@ -8,8 +8,8 @@ Use dbt YAML for business meaning. Describe what one row represents, how to join
 
 | Layer | Document |
 |---|---|
-| Bronze | Original meaning, formats, units and observed source limitations |
-| Silver | Changes in grain, casts, exclusions, join cardinality and how missing values are handled |
+| Bronze | Source meaning, units, limitations and the renames, casts and exclusions in each staging view |
+| Silver | Changes in grain, join cardinality, aggregations and handling of missing values |
 | Gold | Metric definitions, time basis, exclusions, currency and safe aggregations |
 
 Distinguish confirmed rules backed by a business source from observations scoped to a dataset. Label unresolved assumptions as questions for review. Never infer revenue recognition from an order total or an approved relationship from matching IDs.
@@ -45,7 +45,7 @@ For AI-assisted work, start with the relevant field. Expand to its dependencies 
 Before adding a check, ask four questions.
 
 1. **Is the expectation confirmed?** Record unresolved assumptions in the [review tracker](../review-later.md) with the evidence needed to decide.
-2. **Where does the risk arise?** Check source integrity in Bronze, standardization and transformations in Silver, and approved reporting rules in Gold.
+2. **Where does the risk arise?** Check source integrity and staging in Bronze, joins and aggregations in Silver, and approved reporting rules in Gold.
 3. **Is the risk already covered?** Repeat a check across layers only for a distinct failure mode.
 4. **What action would a failure trigger?** Block unsafe results, warn when continued processing is safe and someone can act, or record an observation when no action is due.
 
@@ -55,18 +55,18 @@ Keep executable rules beside the relevant asset in YAML when using generic tests
 
 **Warnings** allow the build to continue under the default settings. Use `config: {severity: warn}` only when the impact is tolerable and someone can investigate. Record the response, owner and review trigger before enabling a warning. Never downgrade a failure just to get a green build. Unconfirmed rules belong in the [review tracker](../review-later.md), not in automated alerts.
 
-**Coverage limits** — In this project, `unique`, `relationships` and `accepted_values` do not reject nulls. Add `not_null` separately for mandatory fields. The Bronze order key checks detect bad input. Rechecking the Silver key protects against a transformation introducing nulls or duplicating orders. Today's staging view is a direct projection, so the checks currently overlap. Do not copy this pair to every layer by default.
+**Coverage limits** — In this project, `unique`, `relationships` and `accepted_values` do not reject nulls. Add `not_null` separately for mandatory fields. The raw order key checks detect bad input. Rechecking the staging key protects against a transformation introducing nulls or duplicating orders. Today's staging view is a direct projection, so the checks currently overlap. Do not copy this pair to every layer by default.
 
 ### Hands-on 5 failure review
 
-The [exercise](../../class_material/02_environment_sources_first_models.md#L664) started with four allowed order statuses. One distinct value failed across 39 orders. The course confirmed `refunded` as legitimate, so we changed the expectation in [stg_orders.yml](../../models/silver/staging/stg_orders.yml). We preserved the source records and kept error severity.
+The [exercise](../../class_material/02_environment_sources_first_models.md#L664) started with four allowed order statuses. One distinct value failed across 39 orders. The course confirmed `refunded` as legitimate, so we changed the expectation in [stg_orders.yml](../../models/bronze/stg_orders.yml). We preserved the source records and kept error severity.
 
 | Local run | Passed | Warnings | Errors | Skipped |
 |---|---:|---:|---:|---:|
 | Initial status list | 5 | 0 | 1 | 1 |
 | Added refunded | 7 | 0 | 0 | 0 |
-| Added [customer checks](../../models/silver/staging/stg_customers.yml) | 11 | 0 | 0 | 0 |
-| Added [Bronze key checks](../../models/bronze/sources.yml) | 13 | 0 | 0 | 0 |
+| Added [customer checks](../../models/bronze/stg_customers.yml) | 11 | 0 | 0 | 0 |
+| Added [source key checks](../../models/bronze/sources.yml) | 13 | 0 | 0 | 0 |
 
 The skipped model was `int_customer_orders`, which depends on the failed staging model. A skip prevents that rebuild. An existing view can still be present.
 
