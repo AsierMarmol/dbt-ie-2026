@@ -14,7 +14,7 @@ uv run dbt deps
 uv run python create_db.py
 uv run dbt debug --target local
 uv run dbt build --target local
-uv run sqlfluff lint models/silver
+uv run sqlfluff lint models/
 uv run dbt docs generate --target local
 uv run python scripts/source_context.py raw.orders
 uv run python scripts/source_context.py raw.orders total_amount
@@ -33,21 +33,21 @@ We use Medallion names for folders. Keep the course model names so that expressi
 | Layer | Course path | Our path | Purpose |
 |---|---|---|---|
 | Bronze | `models/sources.yml` | `models/bronze/sources.yml` | Declare the 14 raw tables without copying data |
-| Silver | `models/staging/` | `models/silver/staging/` | Clean and type each source in a `stg_*` view |
+| Bronze | `models/staging/` | `models/bronze/` | Clean and type each source in a `stg_*` view |
 | Silver | `models/intermediate/` | `models/silver/intermediate/` | Join or aggregate models in `int_*` models |
 | Gold | `models/marts/` | `models/gold/` | Publish `dim_*` dimensions and `mart_*` metrics for reporting |
 
 Keep model YAML files beside their SQL files. Use the same path mapping under `target/compiled/dbt_ie/` when inspecting compiled SQL.
 
 ```bash
-dbt ls --resource-type source       # List Bronze sources
-dbt build -s silver.staging         # Build only Silver staging
-dbt build -s silver                 # Build staging and intermediate models
-dbt build -s +int_customer_orders --indirect-selection cautious
+dbt ls -s path:models/bronze --resource-type source
+dbt build -s bronze                 # Build staging and run Bronze tests
+dbt build -s silver                 # Build intermediate models after Bronze
 dbt build -s gold                   # Use once Gold models exist, in place of -s marts
+dbt build -s +int_customer_orders --indirect-selection cautious
 ```
 
-After the homework, the final command for the customer model uses `cautious` to avoid tests that also require unselected order item or payment views. Use the full build above before opening a PR.
+The customer model command uses `cautious` to avoid tests that also require unselected order item or payment views. Use the full build above before opening a PR.
 
 ## Portfolio Git workflow
 

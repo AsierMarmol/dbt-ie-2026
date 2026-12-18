@@ -41,8 +41,8 @@ python create_db.py         # Load Parquet files into the `raw` schema of my_dat
 dbt debug                   # Verify connection
 dbt show --inline "select * from {{ source('raw', 'orders') }}" --limit 5   # Day-0 smoke test
 dbt run                     # Build all models
-dbt run -s silver.staging          # Build Silver staging views only
-dbt run -s silver           # Build all Silver models
+dbt run -s bronze           # Build staging views alongside the source declarations
+dbt run -s silver           # Build intermediate models after staging
 dbt run -s gold             # Build Gold models when present
 dbt run -s +mart_orders     # Build mart_orders and all upstream dependencies
 dbt run -s model_name       # Build a single model
@@ -75,8 +75,8 @@ The [syllabus](documentation/syllabus_2.md#L480) requires the modeling layers. T
 When course guidance leaves a design choice open, explain the options and trade-offs, recommend one and wait for the user's decision before implementing. Validate agreed departures from course guidance and document the rationale and results in a numbered Markdown record under `documentation/decisions/`.
 
 - **Bronze** (`models/bronze/sources.yml`) declares 14 tables in the BigQuery `raw` dataset or DuckDB `raw` schema.
-- **Silver staging** (`models/silver/staging/`) contains one `stg_*` view per source.
-- **Silver intermediate** (`models/silver/intermediate/`) contains `int_*` models for joins, window functions and aggregations.
+- **Bronze staging** keeps each `stg_*.sql` and its YAML directly in `models/bronze/` beside `sources.yml`. Use it for single-source renames, casts and exclusions.
+- **Silver** (`models/silver/intermediate/`) contains only `int_*` models for joins, window functions and aggregations.
 - **Gold** (`models/gold/`) contains `dim_*` dimensions and `mart_*` facts or aggregates.
 
 **Warehouse layout** (one BigQuery project): `raw` (instructor-loaded, read-only for students), `dbt_<github_user>` (each student's dev dataset), `ci_<github_user>` / `prod_<github_user>` (built by GitHub Actions in each fork, session 13).

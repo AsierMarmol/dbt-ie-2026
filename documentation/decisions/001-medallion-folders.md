@@ -1,6 +1,10 @@
 # Decision 001 — Bronze, Silver and Gold folders
 
-Accepted on 2026-12-14 for this course workspace.
+Accepted on 2026-12-14. Revised on 2026-12-18 to group source declarations and staging views in Bronze.
+
+## Revision — Keep source work together
+
+The original layout placed staging in Silver. We now keep each source's first view and its tests beside the source declarations. This makes single-source work easier to find and reserves Silver for intermediate logic. Keep `sources.yml` as the shared source registry, with a separate SQL and YAML pair per staging model. The folder change leaves raw records, warehouse schemas and model names intact.
 
 ## Why we diverged from the course
 
@@ -19,7 +23,7 @@ For everyday exercises, translate example paths using the table below. If an exe
 | Course location | Our location | Contents |
 |---|---|---|
 | `models/sources.yml` | `models/bronze/sources.yml` | Declarations for the existing raw tables |
-| `models/staging/` | `models/silver/staging/` | One cleaned view per source, named `stg_*` |
+| `models/staging/` | `models/bronze/` | One cleaned view per source, named `stg_*` |
 | `models/intermediate/` | `models/silver/intermediate/` | Joins and calculations named `int_*` |
 | `models/marts/` | `models/gold/` | Reporting models named `dim_*` or `mart_*` |
 
@@ -29,27 +33,25 @@ Keep model YAML alongside SQL. Apply the same mapping to compiled paths and fold
 
 | Course selector | Our selector |
 |---|---|
-| `-s staging` | `-s silver.staging` |
-| `-s intermediate` | `-s silver.intermediate` |
+| `-s staging` | `-s bronze` |
+| `-s intermediate` | `-s silver` |
 | `-s marts` | `-s gold` |
 
-Use `-s silver` to select both Silver folders. With dbt Core 1.8.0 the old `-s staging` selected zero nodes and still exited successfully. Check the selected names before relying on a successful exit. Translate paths in course exercises and check any submission rules that specify exact paths.
+For an initial build, run Bronze before Silver or use a full build. The Bronze selection also runs the source tests. To list source declarations by folder, use the explicit path selector shown below. Verify selections because an empty selection can exit successfully.
 
 ## Validation on DuckDB
 
-On the decision date we rebuilt the original folder layout in a temporary copy and compared it with a fresh build of the new layout. Both found 14 sources and built both views. Compiled SQL, relation names, dependencies, column names, types and every row matched across layouts. The comparison covered 2,500 orders and 1,500 customers. SQLFluff passed.
-
-Recheck the current layout from the project root with these commands.
+On 2026-12-18 we compared the original and revised layouts. All six models had identical compiled SQL, column types and rows. The dependency graph and test identities were unchanged. Bronze passed five staging views and 20 tests, including two source tests. Silver passed one intermediate view. The full build passed all 26 checks. SQLFluff and docs generation passed.
 
 ```bash
-dbt ls --resource-type source
-dbt ls -s silver.staging --resource-type model
-dbt build --target local -s silver.staging
+dbt ls -s path:models/bronze --resource-type source
+dbt ls -s bronze --resource-type model
+dbt ls -s silver --resource-type model
+dbt build --target local -s bronze
+dbt build --target local -s silver
 dbt build --target local --no-partial-parse
-sqlfluff lint models/silver
+sqlfluff lint models/
 ```
-
-The staging selection should include `stg_orders` and `stg_customers`. At adoption there were no dbt data tests. BigQuery was unconfigured. Verify `dbt ls -s silver.intermediate` and `dbt ls -s gold` as models are added to those folders.
 
 ## Reversing the decision
 

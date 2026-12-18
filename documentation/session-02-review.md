@@ -25,11 +25,11 @@ The full build passed **6 models and 20 tests**, with zero warnings, errors or s
 | `stg_orders` | 2,500 | Retain refunded and cancelled orders in the all-status count. Confirm the reporting definition before publishing. |
 | `stg_order_items` | 4,315 | Source fields already have suitable numeric types. Renaming the discount makes the observed per-unit math visible without adding a redundant cast. Keep `order_item_id` for the key, including where the [later slide](../class_material/05_practice_building_foundation.md#L63) uses `item_id`. |
 | `stg_products` | 1,200 | Prefix price, cost and status to distinguish catalog fields in joins. Cast date-only text to `created_on`. Two products share one SKU. |
-| `stg_payments` | 2,125 | Prefix status and amount and retain timestamp precision in `payment_at`. The [Session 7 adaptation](review-later.md) uses `payment_amount`. Only the ten selected fields appear in Silver. Card digits remain in the raw table and tracked Parquet file. |
+| `stg_payments` | 2,125 | Prefix status and amount and retain timestamp precision in `payment_at`. The [Session 7 adaptation](review-later.md) uses `payment_amount`. The staging view exposes only the ten selected fields. Card digits remain in the raw table and tracked Parquet file. |
 
 ## What changes when following the slides
 
-- [Decision 001](decisions/001-medallion-folders.md) maps the instructor’s paths to our folders. The `silver.staging` selector built five models and ran 18 tests, followed by one model with `silver.intermediate`. Selecting `silver` passed 24 checks. A full build includes the two source tests too.
+- [Decision 001](decisions/001-medallion-folders.md) maps the instructor’s paths to our folders. The original PR used separate Silver staging and intermediate folders. After the December 18 revision, run `dbt build -s bronze` for staging and then `dbt build -s silver` for intermediate models.
 - After homework, the original upstream-only build on a fresh database also selects three relationship tests referencing unbuilt views. Run `dbt build --target local -s +int_customer_orders --indirect-selection cautious` for this exercise. It passed 13 checks from raw tables alone. Use the default full build for final validation.
 - [Decision 002](decisions/002-documentation-standards.md) explains the additional metadata. The [fork workflow](../README.md#portfolio-git-workflow) introduces a branch and PR earlier than the course. The PR targets the personal fork only.
 

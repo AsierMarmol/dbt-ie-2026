@@ -2,7 +2,7 @@
 
 At the start of an exercise, check for a matching trigger. Discuss only the relevant question. Once resolved, replace the question with the outcome and its reason or a link to the decision record.
 
-**Current focus** — [Session 2 homework](../class_material/02_environment_sources_first_models.md#L751). All five staging models are in place. Review the Session 2 pull request before merging.
+**Current focus** — [Session 2](session-02-review.md) is complete. Use the [updated folder map](decisions/001-medallion-folders.md) for future exercises. Bronze includes source declarations and staging views. Silver contains only intermediate models.
 
 **Hands-on 5 outcome** — [Quality checks and failure review](standards/metadata.md#data-tests-and-severity). The final local build passed 3 models and 10 tests. No warnings were configured.
 
@@ -21,6 +21,7 @@ At the start of an exercise, check for a matching trigger. Discuss only the rele
 | When learning custom tests or changing the customer join | Recheck that every customer survives, including those with zero orders, and counts match an independent aggregation of order records. These checks passed manually. Use the [four testing questions](standards/metadata.md#data-tests-and-severity) to decide which risks need automation. |
 | When transformation logic becomes conditional | Consider unit tests for edge cases and custom data tests for confirmed cross-column rules. Check dbt and adapter support first. |
 | When a discrepancy recurs or has a business impact | Review severity, owner and response. Consider a warning for tolerable, actionable drift. Add a blocking reconciliation only when definitions and scope match. |
+| Session 11 governance and Session 13 CI | [Decision 003](decisions/003-schema-evolution.md) keeps staging outputs explicit. Review required fields and types first, then decide how to detect source changes, including Parquet updates that existing DuckDB tables can miss. |
 | When introducing GitHub Actions | Automate the validated build and decide how warnings should affect PRs. Keep sensitive failure rows out of logs. |
 | [Item revenue and reconciliation](intermediate_model_logic_brief.md#L223) | In the Session 2 DuckDB snapshot, all 4,315 line totals matched `quantity * (unit_price - unit_discount_amount)` within half a cent. The staging model renames the raw `discount_amount` without changing its value. Subtracting the discount once per line failed for 687 rows. Verify the per-unit interpretation before enforcing it. |
 | Before comparing items with order subtotals | For all 2,125 orders with items, summed line totals differed from the header subtotal by more than half a cent. Gross amounts also differed. The other 375 orders had no items. Confirm scope and definitions before setting reconciliation thresholds. Keep the two amounts separate. |
